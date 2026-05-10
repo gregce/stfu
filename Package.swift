@@ -7,7 +7,8 @@ let package = Package(
         .macOS(.v14)
     ],
     products: [
-        .executable(name: "stfu", targets: ["stfu"])
+        .executable(name: "stfu", targets: ["stfu"]),
+        .executable(name: "stfu-menubar", targets: ["STFUMenuBar"])
     ],
     targets: [
         .target(
@@ -20,6 +21,10 @@ let package = Package(
         ),
         .executableTarget(
             name: "stfu",
+            dependencies: ["STFULib"]
+        ),
+        .executableTarget(
+            name: "STFUMenuBar",
             dependencies: ["STFULib"]
         ),
         .testTarget(

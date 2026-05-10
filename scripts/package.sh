@@ -6,7 +6,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="${VERSION:-0.1.0}"
 IDENTIFIER="${IDENTIFIER:-dev.hamel.stfu}"
 APP_NAME="STFU"
+MENU_APP_NAME="STFU Menu"
 APP_BUNDLE_ID="${APP_BUNDLE_ID:-$IDENTIFIER}"
+MENU_BUNDLE_ID="${MENU_BUNDLE_ID:-$IDENTIFIER.menubar}"
 INSTALLER_IDENTIFIER="${INSTALLER_IDENTIFIER:-$IDENTIFIER.installer}"
 DIST_DIR="$ROOT/dist"
 WORK_DIR="$ROOT/.build/installer"
@@ -17,6 +19,7 @@ ICON_PATH="$WORK_DIR/STFU.icns"
 DEFAULT_ARTWORK_PATH="$ROOT/assets/pulpfiction_new.webp"
 ARTWORK_PATH="${ARTWORK_PATH:-$DEFAULT_ARTWORK_PATH}"
 APP_BUNDLE="$PAYLOAD_DIR/Applications/$APP_NAME.app"
+MENU_APP_BUNDLE="$PAYLOAD_DIR/Applications/$MENU_APP_NAME.app"
 PKG_PATH="$DIST_DIR/STFU-$VERSION.pkg"
 RAW_PKG_PATH="$WORK_DIR/STFU-$VERSION.raw.pkg"
 UNSIGNED_PKG_PATH="$WORK_DIR/STFU-$VERSION.unsigned.pkg"
@@ -34,6 +37,8 @@ rm -rf "$WORK_DIR"
 mkdir -p \
   "$APP_BUNDLE/Contents/MacOS" \
   "$APP_BUNDLE/Contents/Resources" \
+  "$MENU_APP_BUNDLE/Contents/MacOS" \
+  "$MENU_APP_BUNDLE/Contents/Resources" \
   "$PAYLOAD_DIR/usr/local/bin" \
   "$SCRIPTS_DIR" \
   "$DMG_ROOT" \
@@ -47,7 +52,12 @@ else
 fi
 
 install -m 755 "$ROOT/.build/release/stfu" "$APP_BUNDLE/Contents/MacOS/stfu"
+install -m 755 "$ROOT/.build/release/stfu-menubar" "$MENU_APP_BUNDLE/Contents/MacOS/stfu-menubar"
 cp "$ICON_PATH" "$APP_BUNDLE/Contents/Resources/STFU.icns"
+cp "$ICON_PATH" "$MENU_APP_BUNDLE/Contents/Resources/STFU.icns"
+if [[ -f "$ROOT/assets/stfu-icon.png" ]]; then
+  cp "$ROOT/assets/stfu-icon.png" "$MENU_APP_BUNDLE/Contents/Resources/stfu-icon.png"
+fi
 if [[ -f "$ARTWORK_PATH" ]]; then
   cp "$ARTWORK_PATH" "$APP_BUNDLE/Contents/Resources/pulpfiction_new.webp"
 fi
@@ -85,6 +95,41 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
+cat > "$MENU_APP_BUNDLE/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleDisplayName</key>
+  <string>STFU Menu</string>
+  <key>CFBundleExecutable</key>
+  <string>stfu-menubar</string>
+  <key>CFBundleIconFile</key>
+  <string>STFU</string>
+  <key>CFBundleIdentifier</key>
+  <string>$MENU_BUNDLE_ID</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleName</key>
+  <string>STFU Menu</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleShortVersionString</key>
+  <string>$VERSION</string>
+  <key>CFBundleVersion</key>
+  <string>$VERSION</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>14.0</string>
+  <key>LSUIElement</key>
+  <true/>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>STFU Menu sends Apple events to close noisy browser tabs after macOS identifies the app producing sound.</string>
+</dict>
+</plist>
+PLIST
+
 cat > "$PAYLOAD_DIR/usr/local/bin/stfu" <<'WRAPPER'
 #!/bin/sh
 exec /Applications/STFU.app/Contents/MacOS/stfu "$@"
@@ -102,6 +147,7 @@ clear_extended_attributes "$PAYLOAD_DIR"
 
 APP_SIGN_IDENTITY="${APP_SIGN_IDENTITY:--}"
 codesign --force --deep --sign "$APP_SIGN_IDENTITY" "$APP_BUNDLE"
+codesign --force --deep --sign "$APP_SIGN_IDENTITY" "$MENU_APP_BUNDLE"
 
 find "$PAYLOAD_DIR" -name '._*' -delete
 clear_extended_attributes "$PAYLOAD_DIR"
@@ -157,9 +203,9 @@ STFU
 Find the app or browser tab making noise and make it STFU.
 
 1. Open "Install STFU.pkg".
-2. Open STFU.
+2. Open STFU, or open STFU Menu for the menu bar app.
 3. If a browser row says it needs Accessibility, click "Open Settings".
-4. In System Settings > Privacy & Security > Accessibility, turn on STFU.
+4. In System Settings > Privacy & Security > Accessibility, turn on the STFU app you are using.
 
 Unsigned build: if macOS blocks the installer, Control-click it and choose Open.
 Accessibility lets STFU see browser tabs so it can close the noisy tab instead of the whole browser.
@@ -170,6 +216,7 @@ To check setup from Terminal, run:
 
 The installer adds:
 - /Applications/STFU.app
+- /Applications/STFU Menu.app
 - /usr/local/bin/stfu
 README
 

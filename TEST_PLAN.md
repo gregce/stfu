@@ -3,6 +3,7 @@
 This plan assumes STFU has already been built, installed from the DMG/pkg, and is available as:
 
 - `/Applications/STFU.app`
+- `/Applications/STFU Menu.app`
 - `/usr/local/bin/stfu`
 
 ## Required Test Tools
@@ -11,14 +12,15 @@ This plan assumes STFU has already been built, installed from the DMG/pkg, and i
 - Use the `@Computer` / Computer Use plugin for STFU app UI inspection and row-level clicking.
 - Do not use Playwright or the in-app browser as a substitute for these scenarios. If either required plugin is unavailable, record that as a blocker.
 - The Chrome fixture is intentionally near-silent. Clean up Chrome test tabs and local fixture servers immediately after each scenario.
-- For GUI permission tests, launch `/Applications/STFU.app`, not `.build/installer/payload/Applications/STFU.app`.
+- For GUI permission tests, launch `/Applications/STFU.app` or `/Applications/STFU Menu.app`, not copied build payload apps.
 
 ## Baseline Setup
 
 1. Set `VERSION` to the release under test, then install `dist/STFU-$VERSION.dmg`.
 2. Open `/Applications/STFU.app`.
-3. Grant Accessibility permission to `STFU` in System Settings > Privacy & Security > Accessibility.
-4. Confirm baseline health:
+3. Open `/Applications/STFU Menu.app` when testing the menu bar surface.
+4. Grant Accessibility permission to `STFU` or `STFU Menu` in System Settings > Privacy & Security > Accessibility, depending on the surface under test.
+5. Confirm baseline health:
 
 ```sh
 stfu --doctor
@@ -76,6 +78,25 @@ stfu --list
 ```
 
 Expected after close: Chrome no longer appears as an output audio process.
+
+## Scenario 1b: One Audio Source, Chrome, Menu Bar
+
+Setup:
+
+- Open `/Applications/STFU Menu.app`.
+- Open one Chrome window playing the audio fixture.
+- No other apps should be producing sound.
+
+Expected menu bar behavior:
+
+- STFU Menu appears in the macOS menu bar and does not show a Dock icon.
+- Opening the menu bar panel shows one source row.
+- Row name is `Google Chrome Tab 1` or equivalent tab number.
+- Row detail shows `stfu Chrome audio test`.
+- The row focus button brings Chrome/tab forward.
+- The row close button closes only that tab.
+- After closing, the panel refreshes to the empty state.
+- `Open STFU` launches the full `/Applications/STFU.app` window.
 
 ## Scenario 2: Multiple Audio Sources, Chrome and Music/iTunes
 
@@ -243,9 +264,10 @@ Then:
 - Mount DMG and confirm it contains `Install STFU.pkg`, `.VolumeIcon.icns`, and `README.txt`.
 - Install package on a clean test account.
 - Confirm `/Applications/STFU.app` launches.
+- Confirm `/Applications/STFU Menu.app` launches without a Dock icon and opens a menu bar panel.
 - Confirm `/usr/local/bin/stfu --doctor` works.
-- Confirm `STFU.app` is the app shown in Accessibility settings.
-- Confirm the installed CLI and app both use the same permission identity.
+- Confirm `STFU.app` and `STFU Menu.app` can each be granted Accessibility and handle browser rows.
+- Confirm the installed CLI and full app still use the same permission identity.
 
 ## Cleanup
 

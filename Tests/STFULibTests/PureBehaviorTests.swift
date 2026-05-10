@@ -123,4 +123,40 @@ final class PureBehaviorTests: XCTestCase {
         )
     }
 
+    func testMenuBarStatusTextAndSymbolsStayPredictable() {
+        XCTAssertEqual(menuBarPrimaryLine(count: 0, isScanning: true, scanErrorMessage: nil), "Scanning sound sources...")
+        XCTAssertEqual(menuBarPrimaryLine(count: 0, isScanning: false, scanErrorMessage: nil), "No active sound sources.")
+        XCTAssertEqual(menuBarPrimaryLine(count: 1, isScanning: false, scanErrorMessage: nil), "1 sound source")
+        XCTAssertEqual(menuBarPrimaryLine(count: 2, isScanning: false, scanErrorMessage: nil), "2 sound sources")
+        XCTAssertEqual(menuBarPrimaryLine(count: 2, isScanning: false, scanErrorMessage: "boom"), "Could not read audio sources.")
+
+        XCTAssertEqual(menuBarStatusSystemImage(count: 0, isScanning: true, scanErrorMessage: nil), "waveform.path.ecg")
+        XCTAssertEqual(menuBarStatusSystemImage(count: 0, isScanning: false, scanErrorMessage: nil), "speaker.slash")
+        XCTAssertEqual(menuBarStatusSystemImage(count: 1, isScanning: false, scanErrorMessage: nil), "speaker.wave.3.fill")
+        XCTAssertEqual(menuBarStatusSystemImage(count: 0, isScanning: false, scanErrorMessage: "boom"), "exclamationmark.triangle.fill")
+    }
+
+    func testMenuBarActionTitlesMatchDesktopUtility() {
+        let app = SoundOffender(
+            name: "Music",
+            detail: "App audio source",
+            kind: .app(AudioProcess(objectID: 0, pid: 401, bundleID: "com.apple.Music", name: "Music"))
+        )
+        let tab = SoundOffender(name: "Safari tab", detail: "Example", kind: .safariTab(402))
+        let blocked = SoundOffender(
+            name: "Google Chrome",
+            detail: "Needs Accessibility.",
+            kind: .blockedBrowser(appName: "Google Chrome", bundleID: "com.google.Chrome")
+        )
+
+        XCTAssertEqual(offenderFocusActionTitle(for: tab), "Go to Tab")
+        XCTAssertEqual(offenderCloseActionTitle(for: tab), "Close Tab")
+        XCTAssertEqual(offenderFocusActionTitle(for: app), "Go to App")
+        XCTAssertEqual(offenderCloseActionTitle(for: app), "Quit App")
+        XCTAssertTrue(requiresDestructiveConfirmation(app))
+        XCTAssertEqual(offenderFocusActionTitle(for: blocked), nil)
+        XCTAssertEqual(offenderCloseActionTitle(for: blocked), "Open Settings")
+        XCTAssertFalse(requiresDestructiveConfirmation(blocked))
+    }
+
 }
