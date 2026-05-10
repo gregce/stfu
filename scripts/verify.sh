@@ -26,8 +26,24 @@ echo "Verifying DMG integrity: $DMG_PATH"
 hdiutil verify "$DMG_PATH"
 
 echo "Checking package payload for AppleDouble metadata: $PKG_PATH"
-if pkgutil --payload-files "$PKG_PATH" | grep --color=never -E '(^|/)\._[^/]*$'; then
+PAYLOAD_FILES="$(pkgutil --payload-files "$PKG_PATH")"
+if grep --color=never -E '(^|/)\._[^/]*$' <<<"$PAYLOAD_FILES"; then
   echo "Package payload contains AppleDouble metadata files." >&2
+  exit 1
+fi
+
+if ! grep -qx "\./Applications/STFU.app/Contents/MacOS/stfu" <<<"$PAYLOAD_FILES"; then
+  echo "Package payload is missing STFU.app." >&2
+  exit 1
+fi
+
+if ! grep -qx "\./Applications/STFU Menu.app/Contents/MacOS/stfu-menubar" <<<"$PAYLOAD_FILES"; then
+  echo "Package payload is missing STFU Menu.app." >&2
+  exit 1
+fi
+
+if ! grep -qx "\./Applications/STFU Menu.app/Contents/Resources/stfu-icon.png" <<<"$PAYLOAD_FILES"; then
+  echo "Package payload is missing the STFU menu bar icon." >&2
   exit 1
 fi
 

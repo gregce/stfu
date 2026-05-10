@@ -19,6 +19,7 @@ Download the latest `STFU-*.dmg` from [GitHub Releases](https://github.com/hamel
 The installer adds:
 
 - `/Applications/STFU.app`
+- `/Applications/STFU Menu.app`
 - `/usr/local/bin/stfu`
 
 Current release builds are unsigned unless the release notes say otherwise. If macOS blocks the installer, Control-click `Install STFU.pkg`, choose `Open`, and confirm you want to run it.
@@ -34,7 +35,7 @@ Other audio producers are shown as apps and can be quit from STFU.
 
 ## Permissions
 
-Open `STFU.app`. If a browser row says it needs Accessibility, click `Open Settings`, then enable STFU in:
+Open `STFU.app` or `STFU Menu.app`. If a browser row says it needs Accessibility, click `Open Settings`, then enable the STFU app you are using in:
 
 `System Settings > Privacy & Security > Accessibility`
 
@@ -53,7 +54,7 @@ stfu --request-accessibility
 
 ## Use
 
-In the app:
+In the full app:
 
 - `Go to Tab` / `Go to App`: jump to the noisy source.
 - `Close Tab`: close only the noisy browser tab.
@@ -61,6 +62,14 @@ In the app:
 - `STFU Everything`: asks before closing all noisy tabs and quitting noisy apps.
 - `Open Settings`: grant Accessibility when a browser needs it.
 - `Refresh`: rescan current audio sources.
+
+In the menu bar app:
+
+- Open `STFU Menu.app`; it stays out of the Dock and appears only in the menu bar.
+- Click the menu bar speaker icon to see the same noisy sources.
+- Use row buttons to jump to a source, close a noisy tab, quit a noisy app, or open Accessibility settings.
+- Use the header speaker-slash button to STFU every closable source.
+- Use `Open STFU` when you want the full window.
 
 From Terminal:
 
@@ -90,6 +99,7 @@ just build
 just package
 just verify
 just install-local
+just open-menu
 ```
 
 The underlying scripts are plain shell, so this also works without `just`:
@@ -112,6 +122,8 @@ Artifacts are written to:
 
 - `dist/STFU-$VERSION.pkg`
 - `dist/STFU-$VERSION.dmg`
+
+The installer payload includes both `/Applications/STFU.app` and `/Applications/STFU Menu.app`.
 
 To use custom app artwork:
 
